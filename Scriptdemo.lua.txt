@@ -1,0 +1,111 @@
+-- Tải thư viện UI Redz V2
+loadstring(game:HttpGet(("https://raw.githubusercontent.com/daucobonhi/Ui-Redz-V2/refs/heads/main/UiREDzV2.lua")))()
+
+-- Tạo cửa sổ chính (Dùng tiêu đề chung cho mọi game)
+local Window = MakeWindow({
+    Hub = {
+        Title = "Universal Menu - Hùng dz",
+        Animation = "Script đa năng cho mọi Game"
+    },
+    Key = {
+        KeySystem = false,
+        Title = "Key System",
+        Description = "",
+        KeyLink = "",
+        Keys = {"1234"},
+        Notifi = {
+            Notifications = true,
+            CorrectKey = "Đang khởi chạy...",
+            Incorrectkey = "Sai Key",
+            CopyKeyLink = "Đã sao chép link"
+        }
+    }
+})
+
+-- Nút thu nhỏ
+MinimizeButton({
+    Image = "https://i.supaimg.com/a8b77bf5-fb5b-48a8-be84-4fbc7307416b/5353fc92-03a4-4acf-a566-4564addf70a3.jpg",
+    Size = {60, 60},
+    Color = Color3.fromRGB(10, 10, 10),
+    Corner = true,
+    Stroke = false,
+    StrokeColor = Color3.fromRGB(255, 0, 0)
+})
+
+--- Các Tab chức năng
+local TabMain = MakeTab({Name = "Người Chơi"})
+local TabVisuals = MakeTab({Name = "Hiển Thị"})
+
+------- TAB NGƯỜI CHƠI (Tốc độ, Nhảy, Bay)
+
+-- Tùy chỉnh Tốc độ (Sử dụng thanh trượt Slider để tùy ý chỉnh)
+AddSlider(TabMain, {
+    Name = "Tốc độ chạy (WalkSpeed)",
+    Min = 16,
+    Max = 300,
+    Default = 16,
+    Color = Color3.fromRGB(255, 0, 0),
+    Increment = 1,
+    Callback = function(Value)
+        game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+    end
+})
+
+-- Tùy chỉnh Độ cao nhảy (JumpPower)
+AddSlider(TabMain, {
+    Name = "Độ cao nhảy (JumpPower)",
+    Min = 50,
+    Max = 500,
+    Default = 50,
+    Color = Color3.fromRGB(0, 255, 0),
+    Increment = 1,
+    Callback = function(Value)
+        game.Players.LocalPlayer.Character.Humanoid.JumpPower = Value
+        -- Một số game dùng JumpHeight thay vì JumpPower
+        game.Players.LocalPlayer.Character.Humanoid.UseJumpPower = true
+    end
+})
+
+-- Nhảy vô hạn (Infinite Jump)
+AddToggle(TabMain, {
+    Name = "Nhảy vô hạn (Bay lên trời)",
+    Default = false,
+    Callback = function(Value)
+        _G.InfJump = Value
+        game:GetService("UserInputService").JumpRequest:Connect(function()
+            if _G.InfJump then
+                game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+            end
+        end)
+    end
+})
+
+------- TAB HIỂN THỊ (Định vị)
+
+-- Định vị người chơi (Universal ESP)
+AddToggle(TabVisuals, {
+    Name = "Hiện khung người chơi (ESP)",
+    Default = false,
+    Callback = function(Value)
+        _G.ESP_Enabled = Value
+        while _G.ESP_Enabled do
+            for _, player in pairs(game.Players:GetPlayers()) do
+                if player ~= game.Players.LocalPlayer and player.Character then
+                    if not player.Character:FindFirstChild("Highlight") then
+                        local hl = Instance.new("Highlight", player.Character)
+                        hl.FillTransparency = 0.5
+                        hl.OutlineTransparency = 0
+                        hl.FillColor = Color3.fromRGB(255, 255, 255) -- Màu trắng cho sang
+                    end
+                end
+            end
+            task.wait(1)
+        end
+        -- Xóa khi tắt
+        for _, player in pairs(game.Players:GetPlayers()) do
+            if player.Character and player.Character:FindFirstChild("Highlight") then
+                player.Character.Highlight:Destroy()
+            end
+        end
+    end
+})
